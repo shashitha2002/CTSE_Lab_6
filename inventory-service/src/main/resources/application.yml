@@ -1,0 +1,47 @@
+# =============================================================================
+# Inventory Service Configuration (CONSUMER)
+# =============================================================================
+
+server:
+  port: 8082
+
+spring:
+  application:
+    name: inventory-service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    consumer:
+      # GROUP-ID is critical. Here's why:
+      # 
+      # Both Inventory and Billing services consume from "order-topic".
+      # If they share the SAME group-id, Kafka treats them as ONE consumer group
+      # and each message goes to only ONE of them (load balancing).
+      # 
+      # We want BOTH services to receive EVERY message (fan-out pattern).
+      # So each service MUST have a DIFFERENT group-id.
+      #
+      #   ┌──────────────┐
+      #   │  order-topic  │
+      #   └──────┬───────┘
+      #          │ (same message goes to BOTH groups)
+      #    ┌─────┴─────┐
+      #    ▼           ▼
+      # group:       group:
+      # inventory    billing
+      #    │           │
+      #    ▼           ▼
+      # Inventory   Billing
+      # Service     Service
+      #
+      group-id: inventory-group
+
+      # auto-offset-reset controls what happens when a consumer starts 
+      # for the FIRST TIME (no committed offset exists):
+      #   earliest = read all existing messages from the beginning
+      #   latest   = only read NEW messages from this point forward
+      auto-offset-reset: earliest
+
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer

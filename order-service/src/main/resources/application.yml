@@ -1,0 +1,35 @@
+# =============================================================================
+# Order Service Configuration
+# =============================================================================
+# spring.kafka.bootstrap-servers: Where to find Kafka. This is the FIRST thing
+# a Kafka client needs — the address of at least one broker to bootstrap from.
+# The client then discovers the full cluster topology automatically.
+# =============================================================================
+
+server:
+  port: 8081   # Each microservice runs on its own port
+
+spring:
+  application:
+    name: order-service   # Used for service discovery and logging
+
+  kafka:
+    bootstrap-servers: localhost:9092   # Kafka broker address
+
+    # Producer configuration
+    producer:
+      # KEY serializer: Kafka messages have a key-value structure.
+      # The key determines which PARTITION the message goes to.
+      # Messages with the same key always go to the same partition (ordering guarantee).
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+      # VALUE serializer: How to convert your Java object to bytes for transmission.
+      # We use StringSerializer here (sending JSON as a string).
+      # For production, you might use JsonSerializer or Avro for schema enforcement.
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+      # 'acks' controls durability:
+      #   acks=0  → Fire and forget (fastest, least safe)
+      #   acks=1  → Leader acknowledged (good balance)
+      #   acks=all → All replicas acknowledged (safest, slowest)
+      acks: 1

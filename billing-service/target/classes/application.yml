@@ -1,0 +1,22 @@
+# =============================================================================
+# Billing Service Configuration (CONSUMER)
+# =============================================================================
+# Notice the group-id is "billing-group" — different from "inventory-group".
+# This ensures BOTH services receive every order event independently.
+# =============================================================================
+
+server:
+  port: 8083
+
+spring:
+  application:
+    name: billing-service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    consumer:
+      group-id: billing-group       # DIFFERENT group = independent consumption
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
